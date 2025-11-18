@@ -1,11 +1,37 @@
-# Asset Manager
-Sample project for migration tool code remediation that manages assets in cloud storage.
+# Java Upgrade & Modernization Demo: AWS to Azure Migration
 
-## Current Infrastructure
-The project currently uses the following infrastructure:
-* AWS S3 for image storage, using password-based authentication (access key/secret key)
-* RabbitMQ for message queuing, using password-based authentication
-* PostgreSQL database for metadata storage, using password-based authentication
+This demo project showcases a complete modernization journey for a Java application:
+
+## Demo Objectives
+
+1. **Java Upgrade**: Migrate from Java 8 to Java 21
+2. **Cloud Migration**: Transition from AWS services to Azure services
+3. **SDK Modernization**: Replace AWS SDK implementations with Azure SDK equivalents
+4. **Authentication Modernization**: Migrate from password-based authentication to Azure Managed Identity
+
+## Project Overview
+
+Asset Manager is a sample application that manages image assets in cloud storage, demonstrating real-world patterns for cloud service migration and Java modernization.
+
+## AWS to Azure Service Mapping
+
+This demo demonstrates migrating from AWS services to their Azure equivalents:
+
+| AWS Service | Azure Service | Purpose | Authentication Migration |
+|-------------|---------------|---------|--------------------------|
+| **AWS S3** | **Azure Blob Storage** | Image storage | Access Key/Secret Key → Managed Identity |
+| **RabbitMQ** | **Azure Service Bus** | Message queuing | Password → Managed Identity |
+| **PostgreSQL** | **Azure Database for PostgreSQL** | Metadata storage | Password → Managed Identity |
+
+## Current Infrastructure (AWS-based)
+
+The project currently uses the following AWS infrastructure:
+* **AWS S3** for image storage, using password-based authentication (access key/secret key)
+* **RabbitMQ** for message queuing, using password-based authentication
+* **PostgreSQL** database for metadata storage, using password-based authentication
+
+**Current Java Version**: Java 8
+**Current SDK**: AWS SDK for Java v2
 
 ## Current Architecture
 ```mermaid
@@ -69,11 +95,37 @@ class User user
 ```
 Password-based authentication
 
-## Migrated Infrastructure
+## Target Infrastructure (Azure-based)
+
 After migration, the project will use the following Azure services:
-* Azure Blob Storage for image storage, using managed identity authentication
-* Azure Service Bus for message queuing, using managed identity authentication
-* Azure Database for PostgreSQL for metadata storage, using managed identity authentication
+* **Azure Blob Storage** for image storage, using managed identity authentication
+* **Azure Service Bus** for message queuing, using managed identity authentication
+* **Azure Database for PostgreSQL** for metadata storage, using managed identity authentication
+
+**Target Java Version**: Java 21
+**Target SDK**: Azure SDK for Java
+
+### Key Implementation Changes
+
+#### Storage Service Migration
+- `software.amazon.awssdk.services.s3.S3Client` → `com.azure.storage.blob.BlobServiceClient`
+- `PutObjectRequest` → `BlobClient.upload()`
+- `GetObjectRequest` → `BlobClient.download()`
+- `ListObjectsV2Request` → `BlobContainerClient.listBlobs()`
+
+#### Authentication Migration
+```java
+// AWS: Password-based
+AwsBasicCredentials.create(accessKey, secretKey)
+
+// Azure: Managed Identity
+DefaultAzureCredentialBuilder().build()
+```
+
+#### Configuration Changes
+- AWS S3 bucket name → Azure Storage container name
+- AWS region → Azure region
+- Remove access key/secret key → Use Managed Identity
 
 ## Migrated Architecture
 ```mermaid
@@ -137,26 +189,78 @@ class User user
 ```
 Managed identity based authentication
 
+## Demo Workflow
+
+This demo is designed to showcase:
+
+1. **Assessment Phase**
+   - Analyze current AWS SDK usage in the codebase
+   - Identify Java 8 specific code patterns
+   - Map AWS services to Azure equivalents
+
+2. **Java Upgrade Phase**
+   - Upgrade from Java 8 to Java 21
+   - Update Spring Boot version to 3.4.3 (compatible with Java 21)
+   - Modernize Java code to use Java 21 features
+
+3. **Azure Migration Phase**
+   - Replace AWS SDK with Azure SDK
+   - Implement Azure Blob Storage service (replacing S3)
+   - Migrate to Azure Service Bus (replacing RabbitMQ)
+   - Update authentication to use Managed Identity
+   - Refactor configuration files
+
 ## Run Locally
 
-**Prerequisites**: JDK, Docker
+**Prerequisites**: 
+- JDK 21 (target version)
+- Docker
+- Maven
 
 Run the following commands to start the apps locally. This will:
-* Use local file system instead of S3 to store the image
+* Use local file system instead of cloud storage in dev mode
 * Launch RabbitMQ and PostgreSQL using Docker
 
-Windows:
-
+**Windows:**
 ```batch
 cd asset-manager
 scripts\start.cmd
 ```
 
-Linux:
-
+**macOS/Linux:**
 ```sh
 cd asset-manager
 scripts/start.sh
 ```
 
 To stop, run `stop.cmd` or `stop.sh` in the `scripts` directory.
+
+## Project Structure
+
+```
+asset-manager-start/
+├── web/                          # Web application module
+│   └── src/main/java/.../
+│       ├── config/
+│       │   ├── AwsS3Config.java        # AWS S3 configuration (to be migrated)
+│       │   └── RabbitConfig.java       # RabbitMQ configuration
+│       └── service/
+│           └── AwsS3Service.java       # AWS S3 service implementation (to be migrated)
+├── worker/                       # Background worker module
+│   └── src/main/java/.../worker/
+│       └── service/
+│           └── S3FileProcessingService.java  # AWS S3 processing (to be migrated)
+└── pom.xml                       # Parent POM (Java 21, Spring Boot 3.4.3)
+```
+
+## Migration Checklist
+
+- [ ] Upgrade Java version from 8 to 21
+- [ ] Update dependencies to Java 21 compatible versions
+- [ ] Replace AWS SDK dependencies with Azure SDK
+- [ ] Migrate S3Client to BlobServiceClient
+- [ ] Update storage service implementation
+- [ ] Migrate authentication from access keys to Managed Identity
+- [ ] Update configuration properties
+- [ ] Test locally with Azure Storage Emulator/Azurite
+- [ ] Deploy to Azure with Managed Identity enabled
